@@ -2,6 +2,12 @@
 
 [🇨🇳 中文](README.md) · [🇺🇸 English](README.en.md)
 
+> **定位（2026-11-30 确立）**：Mac 上本地优先的**轻量多格式文本工作台 + skill 管理内核**——
+> 多格式打开即看（md / 代码 / json / yaml / pdf / 图片），同时把 AI Agent 的 skill 管起来。
+> 填补 Mac 上「轻量 + 多格式」的空位：Notepad++ 无 Mac 版，Typora 仅支持 md，
+> 而跨 Agent 的 skill 共享是两者都没有的独有能力。
+> **边界**：做阅读 / 快速查看 / 管理，不做代码编辑、云同步、项目概念与重 IDE 化。
+
 一个本地优先的 **skill 包阅读器与管理器**：浏览本机技能库（`SKILL.md` + `references/` + `scripts/`），
 Markdown 渲染阅读；并让纳入管理的 skill 在多个 Agent（Claude Code / OpenClaw / WorkBuddy …）之间共享。
 

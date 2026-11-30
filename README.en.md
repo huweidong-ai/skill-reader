@@ -2,6 +2,12 @@
 
 [🇨🇳 中文](README.md) · [🇺🇸 English](README.en.md)
 
+> **Positioning (established 2026-11-30)**: a local-first **lightweight multi-format text workbench with a skill management core** on Mac —
+> open-and-read across formats (md / code / json / yaml / pdf / images), while managing your AI agents' skills.
+> It fills the "lightweight + multi-format" gap on Mac: Notepad++ has no Mac build, Typora is md-only,
+> and cross-agent skill sharing is a capability neither offers.
+> **Boundary**: reading / quick look / management — no code editing, no cloud sync, no project concept, no IDE bloat.
+
 A local-first **skill package reader and manager**: browse your local skill libraries
 (`SKILL.md` + `references/` + `scripts/`) with rendered Markdown, and share managed skills
 across multiple Agents (Claude Code / OpenClaw / WorkBuddy …).
