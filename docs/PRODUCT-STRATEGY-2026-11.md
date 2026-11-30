@@ -203,3 +203,69 @@ Homebrew tap 发布、签名公证、更多订阅源。维持现状即可，不�
 - [ ] 阶段 1.8：验证 CodeMirror 6 在现有 `render.html` 的集成可行性（最小 demo，不动主分支功能）
 - [ ] 阶段 1.8：save 回写链路 + 编辑前快照
 - [ ] 阶段 1.5：diff 视图接 `@codemirror/merge`，对接 `SkillDiff` 数据层
+
+---
+
+## 8. 补充修订（同日·第三轮）：竞品协议核实与「fork 到底值不值」
+
+> 触发问题：用户提出「别人优秀就重构推翻自己，基于对方改，把我们的亮点同步过去」。
+> 结论：**方向对（借壳留核），但「推翻自己」这一步不成立。**
+> 核实后发现：竞品里只有 2 款真正开源可 fork，而 fork 的代价远大于收益。
+
+### 8.1 协议核实结果（逐款查证，非印象）
+
+| 产品 | 是否开源 | 协议 | 平台 | 技术栈 | 能否 fork |
+|---|---|---|---|---|---|
+| **Sparrow** | ✅ 开源 | **MIT** | macOS + Windows | Tauri 2 + React 19 + CodeMirror 6 + markdown-it，Rust 后端 38 command，<10MB | **可以**（最合适） |
+| **ZITEXT** | ✅ 开源 | **Apache-2.0** | macOS + Win + Linux | Tauri v2 + React 19 + Monaco + Vite | **可以**（但 Monaco 过重） |
+| AhaTxt | ❌ 闭源商业 | — | 仅 macOS | Tauri 2 + Rust + React + CodeMirror | 不可，只能当产品参考 |
+| MMDZ | ❌ 闭源商业 | — | 仅 macOS | 未公开 | 不可，要邮箱换下载链接 |
+| CotEditor | ⚠️ 受限 | 代码 Apache-2.0 / **图片 CC BY-NC-ND** | macOS | Swift + Cocoa + Tree-sitter | 代码可，**图片不可**（禁商用衍生） |
+
+补充事实：
+- AhaTxt 官网明确「付费授权即将上线」，无任何源码链接 → 是产品，不是可 fork 的代码；
+- Sparrow 仓库真实可用，含 `pnpm tauri dev` 本地开发流程与 CI 发版，MIT 允许自由修改与商用；
+- ZITEXT 仓库真实可用，含 NOTICE 文件与 SECURITY.md，Apache-2.0 允许 fork 与商用（保留 NOTICE）。
+
+### 8.2 为什么「推翻自己基于对方」不划算（成本账）
+
+我们的护城河是**纯 Swift 的数据层**（3048 行：`SkillDistributor` / `SkillStore` / `SkillDiff` / `SkillPathDiscovery` /
+`Frontmatter` + 125 项自测断言），其中包含**任何开源项目都不带、fork 过来也得不到**的东西：
+
+- `~/.agent/library` 单一真相源 + symlink 分发引擎（改一处全局生效）；
+- 12 个 Agent 自动探测与自定义挂载；
+- 采纳前备份、配置快照（最近 20 份）、一键回滚；
+- 中心库总览：每个 skill → 已分发到哪些 Agent，可撤销、可恢复原始目录。
+
+而开源项目带来的**恰好是我们最不缺的部分**——编辑器能力（高亮 / 多光标 / undo / 查找替换 / diff 算法 /
+目录树 / 多标签 / 冲突提醒）已经在 CodeMirror 6 + Sparrow / ZITEXT 里被解决得很彻底。
+
+三��路径对比：
+
+| 路径 | 得到什么 | 付出什么 | 结论 |
+|---|---|---|---|
+| **A 内核置换**（推荐） | 完整编辑能力 | 改 `render.html` 一处 + save 回写 | ✅ 资产零损耗，125 项断言继续有效 |
+| B fork Sparrow | 完整编辑器 + MIT 可自由改 | Swift 数据层 → Rust 重写，symlink 逻辑重做，125 项断言作废 | ⚠️ 数月工作量，风险高 |
+| C fork ZITEXT | 功能最全 + 三平台 | 同 B + Monaco 1.5MB 与轻量定位冲突 | ❌ 最不划算 |
+
+**核心判断**：fork 的价值来自「拿到我们没有的通用能力」；但通用能力**用 CodeMirror 6 直接拿即可**，
+无需付出「重写护城河」的成本。**借壳可以，推倒重建不行。**
+
+### 8.3 「把我们的亮点同步到对方语言」的正确落法
+
+用户「基于对方的语言把我们的亮点同步过去」的意图正确，但应分层落地：
+
+- **通用交互层 → 借鉴 Sparrow（MIT）**：目录树 / 多标签 / 状态恢复 / 外部修改冲突提醒 /
+  `⌘E` 读写切换等交互逻辑，可直接读它的源码取经（MIT 允许），甚至照搬部分 Rust 实现；
+- **skill 护城河层 → 保留 Swift**：symlink 分发 / 快照 / diff 继续用 Swift 实现，
+  通过已有的 `window.renderSkill` / `skillReader.postMessage` 桥与 Web 层互通；
+- 若未来确需跨平台 → 走 ROADMAP 阶段 4 的「数据层 Rust 化」，用 125 项断言作为移植验收标准，
+  而不是直接 fork 一个通用编辑器再补 skill 功能。
+
+### 8.4 采纳决定
+
+> **决策（2026-11-30）**：采纳路径 A（内核置换），CodeMirror 6 为编辑内核；
+> 以 Sparrow 为「通用交互参考实现」（MIT，可读可借鉴），ZITEXT 为「功能对标清单」。
+> 明确否决「fork 整款产品 + 重写 skill 数据层」——护城河不外包。
+
+这样既满足「不自研通用能力」，又满足「亮点细节自己掌握」，且不牺牲已有的 3048 行数据层资产。

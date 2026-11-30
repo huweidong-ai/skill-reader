@@ -46,13 +46,19 @@
 > 通用能力一律采购开源成熟件，自研精力留给护城河。内核选定 CodeMirror 6（MIT，~50–200KB）。
 > 采用「内核置换」而非 fork 整款开源产品：保留 SwiftUI + WKWebView 骨架，
 > 复用 `window.renderSkill` / `skillReader.postMessage` 两条现成桥，改动集中在 `render.html`。
-- [ ] 验证 CodeMirror 6 在现有 `render.html` 集成可行性（最小 demo，不动主分支功能）
-- [ ] 按 `kind/lang` 加载语言包，替换只读渲染为可编辑视图（多格式高亮）
-- [ ] save 回写链路：`action:"save"` 经 postMessage 落盘，写盘前自动快照复用 config-history
-- [ ] 结构化 JSON/YAML 树视图（配置类 skill）
-- [ ] CSV/TSV 表格视图（数据类 skill）
-- [ ] 大文件 / 日志查看（日志类 skill）
+> 详细施工图见 `docs/OPEN-SOURCE-REFERENCE-2026-11.md`（含 Sparrow 借鉴清单与合规要求）。
+- [ ] **S1** 引入 CodeMirror 6，先做只读高亮替换现有只读渲染（验证不回归）
+- [ ] **S2** 接入 Sparrow `editorLanguages.ts` 映射表，按 `kind/lang` 加载语言包
+- [ ] **S3** 开可编辑 + `⌘S` 回写（`action:"save"` → Swift 落盘）
+- [ ] **S4** 写盘改**原子写**（临时文件 + rename）+ 写盘前自动快照（Sparrow 是裸 fs::write，我们做得更好）
+- [ ] **S5** 文件监听：canonicalize 统一 macOS `/var ↔ /private/var` 差异 + 外部修改冲突提醒
+- [ ] **S6** diff 视图接 `@codemirror/merge`，对接 `SkillDiff` 数据层
+- [ ] **S7** 借 Sparrow 的 Icon 规范（16×16 / stroke 1.3）与 design.md 基线统一视觉
+- [ ] 结构化 JSON/YAML 树视图（配置类 skill）—— 参考 MMDZ 的 JSONPath / JSON Pointer 导出
+- [ ] CSV/TSV 表格视图（数据类 skill）—— 参考 Sparrow `CsvTable.tsx`
+- [ ] 大文件 / 日志查看（日志类 skill）—— 对标 ZITEXT 大文件日志查看器
 - [ ] 命令面板 ⌘K + Quick Open；文件关联 / Finder「打开方式」直达
+- [ ] 合规：写 `THIRD-PARTY-NOTICES`（含 CodeMirror MIT、Sparrow MIT）；不用 CotEditor 图片资源
 - [ ] 保持边界：可编辑但不做 IDE——不引入 LSP/调试/项目概念，无云同步
 
 ### 阶段 2 · 市场与导入（原 SkillHub 阶段）
